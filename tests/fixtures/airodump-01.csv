@@ -1,0 +1,9 @@
+BSSID, First time seen, Last time seen, channel, Speed, Privacy, Cipher, Authentication, Power, # beacons, # IV, LAN IP, ID-length, ESSID, Key
+
+AA:BB:CC:00:00:01, 2026-12-28 16:00:00, 2026-12-28 16:05:00, 6, 130, WPA2, CCMP, PSK, -45, 220, 0, 0.0.0.0, 9, HomeLab-24,
+AA:BB:CC:00:00:04, 2026-12-28 16:00:00, 2026-12-28 16:05:00, 36, 866, WPA3, CCMP, SAE, -60, 90, 0, 0.0.0.0, 9, Secure-5G,
+AA:BB:CC:00:00:05, 2026-12-28 16:00:00, 2026-12-28 16:05:00, 3, 54, OPN, , , -55, 70, 0, 0.0.0.0, 9, FreeWiFi-Cafe,
+
+Station MAC, First time seen, Last time seen, Power, # packets, BSSID, Probed ESSIDs
+
+11:22:33:44:55:01, 2026-12-28 16:00:00, 2026-12-28 16:05:00, -48, 140, AA:BB:CC:00:00:01,

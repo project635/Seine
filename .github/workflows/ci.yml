@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e .[dev]
+      - name: Lint (syntax)
+        run: python -m compileall seine
+      - name: Test (mock HAL + SimRunner, no radio needed)
+        run: python -m pytest -q
+      - name: Smoke-test the sim pipeline
+        run: python -m seine --sim --all --workdir /tmp/ci-seine run
+
+  # NOTE: the live ISO (Phase 3) is NOT built here - live-build needs a Kali
+  # host with root and cannot run on hosted runners. Build it on the Kali
+  # builder via packaging/iso/build-iso.sh.

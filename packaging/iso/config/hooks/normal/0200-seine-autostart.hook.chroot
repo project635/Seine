@@ -1,0 +1,35 @@
+#!/bin/sh
+# Boot straight into Seine Easy mode on tty1, with a drop-to-shell escape.
+set -e
+
+# Root autologin on tty1.
+mkdir -p /etc/systemd/system/getty@tty1.service.d
+cat > /etc/systemd/system/getty@tty1.service.d/override.conf <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin root --noclear %I $TERM
+EOF
+
+# On tty1 login, launch Seine; exiting it (Ctrl-C / q) lands at a shell.
+# Other TTYs (Alt-F2..F6) stay plain shells.
+cat > /root/.bash_profile <<'EOF'
+if [ "$(tty)" = "/dev/tty1" ] && [ -z "$SEINE_STARTED" ]; then
+    export SEINE_STARTED=1
+    echo "Starting Seine (press q to exit to a shell)..."
+    seine --all ui || true
+    echo
+    echo "Seine exited - you are now at a root shell. Type 'seine --all ui' to relaunch."
+fi
+EOF
+
+# Login banner.
+cat > /etc/motd <<'EOF'
+
+  ####  ######  ####  #    # ######
+ #      #      #    # ##   # #        Seine - WiFi auditing (Trawl toolkit)
+  ####  #####  #    # # #  # #####     Authorized / own-network use only.
+      # #      #    # #  # # #
+ #    # #      #    # #   ## #         Loot is stored on encrypted persistence.
+  ####  ######  ####  #    # ######
+
+EOF

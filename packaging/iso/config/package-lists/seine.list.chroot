@@ -1,0 +1,33 @@
+# Seine live ISO - packages installed into the live system.
+# The wireless toolchain Seine orchestrates, plus its Python runtime deps and
+# non-free firmware for broad adapter support.
+
+# Wireless attack toolchain
+aircrack-ng
+hcxtools
+hcxdumptool
+reaver
+bully
+cowpatty
+hashcat
+wash
+iw
+wireless-tools
+rfkill
+
+# Firmware (injection/driver breadth - the whole point of a Kali base)
+firmware-linux
+firmware-linux-nonfree
+firmware-realtek
+firmware-atheros
+firmware-iwlwifi
+
+# Encrypted persistence support
+cryptsetup
+cryptsetup-bin
+
+# Seine runtime
+python3
+python3-pip
+python3-rich
+python3-textual

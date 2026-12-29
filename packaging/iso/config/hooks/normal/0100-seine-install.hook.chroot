@@ -1,0 +1,20 @@
+#!/bin/sh
+# Install Seine into the live system during the build.
+# Prefers the Phase 2 .deb (staged at /opt/seine.deb by build-iso.sh, which
+# pulls in all dependencies); falls back to a source install via pip.
+set -e
+
+if [ -f /opt/seine.deb ]; then
+    echo "[seine] installing from .deb"
+    apt-get install -y --no-install-recommends /opt/seine.deb
+    rm -f /opt/seine.deb
+elif [ -d /opt/seine-src ]; then
+    echo "[seine] installing from source"
+    pip3 install --break-system-packages /opt/seine-src
+    rm -rf /opt/seine-src
+else
+    echo "[seine] WARNING: no Seine payload found in /opt - image will lack seine" >&2
+fi
+
+# Sanity: confirm the entrypoint resolved.
+command -v seine >/dev/null && seine --version || echo "[seine] entrypoint missing" >&2

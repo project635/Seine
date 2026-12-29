@@ -1,0 +1,13 @@
+# Seine authorization scope
+# Only targets listed here may be attacked. Copy to scope.conf and edit.
+# Use this to guarantee you only touch networks you own or are authorized to test.
+#
+# Authorize everything (ONLY on networks you own / are authorized to test):
+# ALL
+#
+# Authorize a specific access point by BSSID:
+# AA:BB:CC:DD:EE:FF
+#
+# Authorize by network name (ESSID), case-insensitive:
+# essid:MyHomeLab
+# essid:TestAP-5G

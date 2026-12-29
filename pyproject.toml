@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seine"
+version = "0.1.0"
+description = "Seine - guided WiFi auditing/cracking tool (part of the Trawl toolkit)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+authors = [{ name = "project635" }]
+dependencies = [
+    "textual>=0.60",   # TUI (Easy/Pro + live dashboard)
+    "rich>=13.0",      # console rendering / tables
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+seine = "seine.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["seine*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

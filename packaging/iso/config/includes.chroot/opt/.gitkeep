@@ -1,0 +1,4 @@
+# build-iso.sh stages the Seine payload here before `lb build`:
+#   /opt/seine.deb       (preferred - from packaging/deb/build-deb.sh)
+#   /opt/seine-src/      (fallback - source copy)
+# The install hook consumes and removes it.

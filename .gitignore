@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/dist/
+.venv/
+venv/
+
+# Seine runtime output (captures, loot, reports) - never commit loot.
+# Anchored to the session workdir so they don't match the seine/loot source pkg.
+seine-session/
+seine-session-*/
+/captures/
+/reports/
+*.cap
+*.pcapng
+*.22000
+*.hccapx
+
+# ISO build artifacts
+packaging/iso/work/
+packaging/iso/*.iso
+*.img
+
+# Packaging build artifacts (ship via GitHub Releases, not committed)
+packaging/binary/dist/
+packaging/binary/build/
+packaging/binary/*.spec
+packaging/deb/build/
+packaging/deb/*.deb
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
