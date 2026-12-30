@@ -11,6 +11,7 @@ authorization scope, workdir, wordlist, and dry-run.
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 from . import __version__
@@ -97,6 +98,23 @@ def _cmd_run(args) -> int:
     return 0
 
 
+def _cmd_gui(args) -> int:
+    session = _build(args)
+    session.inspect()   # adapter + tool status for the dashboard (no monitor yet)
+    if not args.sim and getattr(os, "geteuid", lambda: 0)() != 0:
+        print("note: attacks need root - run `sudo seine gui` for live use.", file=sys.stderr)
+    try:
+        from .web.server import serve
+    except Exception as exc:  # noqa: BLE001
+        print(f"web GUI unavailable ({exc}). Install with: pip install 'fastapi' 'uvicorn[standard]'",
+              file=sys.stderr)
+        return 1
+    url = f"http://{args.host}:{args.port}/"
+    print(f"Seine GUI on {url}  (Ctrl-C to stop)")
+    serve(session, host=args.host, port=args.port, open_browser=not args.no_browser)
+    return 0
+
+
 def _cmd_ui(args) -> int:
     session = _build(args)
     try:
@@ -126,13 +144,18 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("doctor", help="check adapters and attack tools")
     sub.add_parser("run", help="headless Auto-Pwn over in-scope targets")
-    sub.add_parser("ui", help="launch the Easy-mode TUI")
+    sub.add_parser("ui", help="launch the Easy/Pro TUI")
+    gui = sub.add_parser("gui", help="launch the web GUI (desktop browser)")
+    gui.add_argument("--host", default="127.0.0.1", help="bind address (localhost only by default)")
+    gui.add_argument("--port", type=int, default=8765, help="port (default 8765)")
+    gui.add_argument("--no-browser", action="store_true", help="don't auto-open the browser")
 
     args = parser.parse_args(argv)
     return {
         "doctor": _cmd_doctor,
         "run": _cmd_run,
         "ui": _cmd_ui,
+        "gui": _cmd_gui,
     }[args.command](args)
 
 

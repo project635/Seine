@@ -22,6 +22,7 @@ end-to-end in simulation (no radio required for development/CI).
 | Attack modules: scan, handshake, PMKID, WPS Pixie-Dust | ✅ built (sim-verified; hardware verification pending) |
 | Easy-mode TUI (one-key Auto-Pwn) | ✅ built |
 | Pro-mode TUI (manual control, policy editor, tuning, manual crack) | ✅ built + tested (headless) |
+| Web GUI (Easy+Pro in a browser, FastAPI + live WebSocket) | ✅ built + tested (headless) |
 | Simulation mode (`--sim`) for demos + CI | ✅ |
 | Phase 2 — standalone single binary (PyInstaller) | ✅ built + smoke-tested |
 | Phase 2 — `.deb` package (deps wired) | ✅ built + verified |
@@ -43,6 +44,7 @@ seine doctor
 # Try the whole pipeline with NO hardware (fake radio environment)
 seine --sim --all run
 seine --sim ui            # the TUI - press p to toggle Easy <-> Pro
+seine --sim gui           # the web GUI - opens a browser (localhost only)
 
 # Real run (on Kali, root, injection-capable adapter):
 sudo seine --scope packaging/iso/../../seine/config/scope.conf.example run
@@ -52,16 +54,20 @@ sudo seine --all ui       # authorize everything in range (your networks only)
 sudo seine --all --dry-run run
 ```
 
-### TUI modes
-Press **`p`** to toggle Easy ⟷ Pro.
+### Interfaces
 
-- **Easy** — `r` runs Auto-Pwn over every in-scope target; `e` exports a report.
-- **Pro** — arrows select a target in the list; the side panel shows its detail,
-  the editable Auto-Pwn policy, and tuning. Keys: `s` scan, `a` auto-pwn the
-  selected target, `1`/`2`/`3` run PMKID/handshake/WPS on it, `x` deauth,
-  `c` crack its loot, `j`/`u` move the policy cursor, `space` enable/disable a
-  step, `m`/`n` reorder it, `w`/`z` adjust deauth bursts, `t`/`g` adjust the
-  handshake timeout, `y` toggle dry-run, `e` export.
+Three front-ends drive the same engine:
+
+- **TUI** (`seine ui`) — press **`p`** to toggle Easy ⟷ Pro. Easy: `r` runs
+  Auto-Pwn over every in-scope target, `e` exports a report. Pro: arrows select
+  a target; `s` scan, `a` auto-pwn it, `1`/`2`/`3` run PMKID/handshake/WPS, `x`
+  deauth, `c` crack, `j`/`u` move the policy cursor, `space` toggle a step,
+  `m`/`n` reorder, `w`/`z` deauth bursts, `t`/`g` handshake timeout, `y`
+  dry-run, `e` export. Works with no desktop (and on the auto-boot ISO).
+- **Web GUI** (`seine gui`) — same Easy + Pro features in the browser with a
+  live WebSocket dashboard. Binds `127.0.0.1` only. **Needs the Kali desktop**
+  (a browser); run with `sudo` for live attacks. `--port`, `--no-browser`.
+- **CLI** (`seine run`) — headless one-shot Auto-Pwn, no UI.
 
 ### Authorization scope
 Copy `seine/config/scope.conf.example` to `scope.conf` and list the BSSIDs /

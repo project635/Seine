@@ -19,6 +19,7 @@
 | Layer | Package | Responsibility |
 |-------|---------|----------------|
 | UI | `seine.ui` | Textual TUI - Easy (one-key Auto-Pwn) + Pro (manual control, policy editor, tuning, manual crack), toggled with `p`; CLI in `__main__` |
+| Web | `seine.web` | FastAPI backend (REST + WebSocket) wrapping the same Session + a no-build SPA (`static/`); Easy+Pro in a browser, localhost-bound, `seine gui` |
 | Core | `seine.core` | models, event bus, radio scheduler, Auto-Pwn engine, session |
 | Attacks | `seine.attacks` | scan, handshake, pmkid, wps + preflight |
 | HAL | `seine.hal` | adapter detect, monitor mode, channel, injection test (real + mock) |
@@ -72,6 +73,20 @@ between them. The split is purely presentational — the engine is identical.
   live-editable `list[PolicyStep]` on the session (reorder / enable-disable),
   and attack tuning mutates the shared `Config`. The UI is verified headlessly
   with Textual's `run_test()` pilot (see `tests/test_ui.py`).
+
+### Web GUI (`seine.web`)
+
+The browser GUI is a third front-end over the identical `Session`, so it adds
+no attack logic. `server.py` exposes REST endpoints that map 1:1 to the
+building blocks plus `WS /ws/events` that streams the `EventBus` live (a thread
+-> asyncio hub forwards events to every connected socket). Blocking operations
+run in a threadpool under a single `asyncio.Lock`, so the one radio is never
+driven concurrently - the same discipline as the TUI worker. The frontend
+(`static/`) is dependency-free vanilla JS/CSS (no build step), dark-mode by
+default. It is localhost-bound and desktop-only (needs a browser); it does not
+run on the headless auto-boot path, which stays on the TUI. Verified with
+FastAPI's `TestClient` against MockHAL + SimRunner, WebSocket included
+(`tests/test_web.py`).
 
 ## Build phases
 

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seine</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">Seine <span id="ver" class="ver"></span></div>
+  <div id="adapter" class="adapter">no adapter</div>
+  <div class="controls">
+    <div class="tabs">
+      <button id="tab-easy" class="tab active">Easy</button>
+      <button id="tab-pro" class="tab">Pro</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="dry"> Dry-run</label>
+    <span id="scope" class="scope"></span>
+    <span id="busy" class="busy hidden">working…</span>
+  </div>
+</header>
+
+<main>
+  <!-- EASY -->
+  <section id="easy" class="view">
+    <div class="actionbar">
+      <button id="runall" class="primary big">▶ Run Auto-Pwn</button>
+      <button id="scan" class="btn">Scan</button>
+      <button id="export" class="btn">Export report</button>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>Targets</h2>
+        <table id="t-easy" class="tbl"><thead><tr>
+          <th>ESSID</th><th>BSSID</th><th>Enc</th><th>Ch</th><th>Sig</th><th>Cl</th><th>Loot</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h2>Loot</h2>
+        <table id="loot" class="tbl"><thead><tr>
+          <th>Type</th><th>ESSID</th><th>BSSID</th><th>Status</th><th>Password</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRO -->
+  <section id="pro" class="view hidden">
+    <div class="pro-grid">
+      <div class="card">
+        <div class="row-between">
+          <h2>Targets</h2>
+          <button id="pscan" class="btn sm">Scan</button>
+        </div>
+        <table id="t-pro" class="tbl selectable"><thead><tr>
+          <th>ESSID</th><th>BSSID</th><th>Enc</th><th>Ch</th><th>Sig</th><th>Cl</th><th>Loot</th>
+        </tr></thead><tbody></tbody></table>
+      </div>
+      <div class="side">
+        <div class="card" id="detail"><h3>Target</h3><div class="muted">Select a target</div></div>
+        <div class="card">
+          <h3>Actions</h3>
+          <div class="btns">
+            <button class="btn" data-act="autopwn">Auto-Pwn</button>
+            <button class="btn" data-act="pmkid">PMKID</button>
+            <button class="btn" data-act="handshake">Handshake</button>
+            <button class="btn" data-act="wps">WPS</button>
+            <button class="btn" data-act="deauth">Deauth</button>
+            <button class="btn" data-act="crack">Crack loot</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Auto-Pwn policy</h3>
+          <ul id="policy" class="policy"></ul>
+        </div>
+        <div class="card">
+          <h3>Tuning</h3>
+          <div class="tune">
+            <label>Deauth bursts <input type="number" id="deauth_bursts" min="1" max="64"></label>
+            <label>Handshake t/o (s) <input type="number" id="handshake_timeout" min="10" max="600"></label>
+            <label>PMKID t/o (s) <input type="number" id="pmkid_timeout" min="10" max="600"></label>
+            <label>WPS t/o (s) <input type="number" id="wps_timeout" min="30" max="1200"></label>
+            <label class="wide">Wordlist <input type="text" id="wordlist" placeholder="/path/to/wordlist.txt"></label>
+          </div>
+          <div class="btns">
+            <button id="savecfg" class="btn">Apply tuning</button>
+            <button id="export2" class="btn">Export report</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card log-card">
+    <h2>Activity</h2>
+    <div id="log" class="log"></div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

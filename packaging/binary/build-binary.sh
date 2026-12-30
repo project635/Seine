@@ -21,7 +21,10 @@ pyinstaller \
   --paths "${REPO_ROOT}" \
   --collect-all textual \
   --collect-all rich \
+  --collect-all fastapi \
+  --collect-all uvicorn \
   --collect-submodules seine \
+  --add-data "${REPO_ROOT}/seine/web/static:seine/web/static" \
   --distpath "${HERE}/dist" \
   --workpath "${HERE}/build" \
   --specpath "${HERE}" \

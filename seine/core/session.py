@@ -101,6 +101,18 @@ class Session:
             self._monitor_on = True
         return True
 
+    def inspect(self) -> bool:
+        """Populate adapter + preflight WITHOUT entering monitor mode.
+
+        Used by the web GUI at startup so the dashboard can show the adapter and
+        tool status before any attack runs. Monitor mode is entered lazily by
+        prepare() on the first real operation."""
+        if self.adapter is None and self.select_adapter() is None:
+            return False
+        self._ctx = self._context()
+        self._pre = preflight(self._ctx)
+        return True
+
     @property
     def context(self) -> AttackContext | None:
         return self._ctx
