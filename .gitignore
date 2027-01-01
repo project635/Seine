@@ -34,3 +34,6 @@ packaging/deb/*.deb
 .DS_Store
 .idea/
 .vscode/
+
+# build artifact (generated via git archive for the drive payload)
+Seine-source.zip
