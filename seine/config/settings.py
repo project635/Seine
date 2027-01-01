@@ -9,11 +9,22 @@ import os
 from dataclasses import dataclass, field
 
 
-# Common wordlist locations on Kali, first existing one wins.
+# Single-file default, first existing wins. The curated merge (baked into the
+# Seine live ISO) leads; rockyou is only a fallback for a plain Kali box.
 _DEFAULT_WORDLISTS = [
+    "/opt/seine/wordlists/trawl-curated.txt",
     "/usr/share/wordlists/rockyou.txt",
     "/usr/share/wordlists/rockyou.txt.gz",
     "/usr/share/seclists/Passwords/Leaked-Databases/rockyou.txt",
+]
+
+# Directories searched for wordlists, in priority order (curated -> USB drop-in
+# -> encrypted persistence). See crack/wordlists.py.
+_DEFAULT_WORDLIST_DIRS = [
+    "/opt/seine/wordlists",            # curated, baked into the ISO (read-only)
+    "/mnt/seine-wordlists",            # plain USB data partition root (drop-in)
+    "/mnt/seine-wordlists/wordlists",  # ...or its wordlists/ subfolder
+    "/var/lib/seine/wordlists",        # user lists on encrypted persistence
 ]
 
 
@@ -29,6 +40,10 @@ class Config:
     # I/O
     workdir: str = "./seine-session"      # captures, loot, reports live here
     wordlist: str | None = field(default_factory=lambda: _first_existing(_DEFAULT_WORDLISTS))
+    wordlist_dirs: list[str] = field(default_factory=lambda: list(_DEFAULT_WORDLIST_DIRS))
+    merge_wordlists: bool = True          # True: crack against every discovered
+                                          #   list (curated-first). False: use
+                                          #   just `wordlist` (Pro single-pick).
 
     # Behaviour
     simulate: bool = False                # sim mode: no real radio / binaries

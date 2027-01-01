@@ -188,6 +188,11 @@ class Session:
         return Cracker(self.runner, self.config, self.events).crack(
             item, self.loot, wordlist=wordlist)
 
+    def available_wordlists(self) -> list[str]:
+        """Discovered individual wordlists (curated -> USB -> persistence)."""
+        from ..crack.wordlists import discover_wordlists
+        return discover_wordlists(self.config.wordlist_dirs)
+
     def generate_report(self) -> tuple[str, str]:
         return write_reports(self.config.workdir, self.targets, self.loot.items())
 

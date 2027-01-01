@@ -12,6 +12,8 @@ with Textual's run_test() harness.
 """
 from __future__ import annotations
 
+import os
+
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, Footer, Header, RichLog, Static
@@ -23,7 +25,7 @@ _COLUMNS = ("ESSID", "BSSID", "Enc", "Ch", "Sig", "Cl", "Loot")
 
 EASY_HELP = "EASY  |  r run Auto-Pwn   y dry-run   e export   p Pro mode   q quit"
 PRO_HELP = ("PRO  |  arrows select   s scan   a auto   1 pmkid 2 handshake 3 wps   "
-            "x deauth   c crack   j/u policy  space toggle  m/n move   "
+            "x deauth   c crack   l wordlist   j/u policy  space toggle  m/n move   "
             "w/z bursts  t/g timeout   y dry-run  e export  p Easy  q quit")
 
 
@@ -107,6 +109,8 @@ class SeineApp(App):
             self._bg(lambda: self._do_target(self.session.manual_deauth))
         elif key == "c":
             self._bg(self._do_crack_selected)
+        elif key == "l":
+            self._cycle_wordlist()
         elif key in ("j", "u"):
             self._move_policy_cursor(1 if key == "j" else -1)
         elif key == "space":
@@ -187,6 +191,24 @@ class SeineApp(App):
             self._log(f"policy reordered: {pol[j].label} now #{j + 1}")
             self._refresh_panels()
 
+    def _cycle_wordlist(self) -> None:
+        options = ["ALL"] + self.session.available_wordlists()
+        cfg = self.session.config
+        cur = "ALL" if cfg.merge_wordlists else (cfg.wordlist or "ALL")
+        try:
+            i = options.index(cur)
+        except ValueError:
+            i = 0
+        choice = options[(i + 1) % len(options)]
+        if choice == "ALL":
+            cfg.merge_wordlists = True
+            self._log("wordlist = ALL (auto-merge, curated-first)")
+        else:
+            cfg.merge_wordlists = False
+            cfg.wordlist = choice
+            self._log(f"wordlist = {os.path.basename(choice)}")
+        self._refresh_panels()
+
     def _tune(self, field: str, delta: int, lo: int, hi: int) -> None:
         cur = getattr(self.session.config, field)
         new = max(lo, min(hi, cur + delta))
@@ -264,10 +286,16 @@ class SeineApp(App):
 
     def _tuning_text(self) -> str:
         c = self.session.config
-        return (f"[b]Tuning[/b]  (w/z bursts, t/g timeout)\n"
+        if c.merge_wordlists:
+            n = len(self.session.available_wordlists())
+            wl = f"ALL ({n} list{'s' if n != 1 else ''}, curated-first)" if n else "ALL (none found)"
+        else:
+            wl = os.path.basename(c.wordlist) if c.wordlist else "none"
+        return (f"[b]Tuning[/b]  (w/z bursts, t/g timeout, l wordlist)\n"
                 f"deauth bursts   : {c.deauth_bursts}\n"
                 f"handshake t/o   : {c.handshake_timeout}s\n"
                 f"pmkid t/o       : {c.pmkid_timeout}s   wps t/o: {c.wps_timeout}s\n"
+                f"wordlist        : {wl}\n"
                 f"dry-run         : {c.dry_run}")
 
     # ------------------------------------------------------------ plumbing

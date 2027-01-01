@@ -124,6 +124,14 @@ function renderTuning() {
   });
   const wl = $("#wordlist");
   if (wl && document.activeElement !== wl) wl.value = c.wordlist || "";
+  const pick = $("#wlpick");
+  if (pick && document.activeElement !== pick) {
+    const avail = c.wordlists_available || [];
+    const opts = ['<option value="__ALL__">ALL (auto-merge, curated-first)</option>']
+      .concat(avail.map(p => `<option value="${p}">${p.split("/").pop()}</option>`));
+    pick.innerHTML = opts.join("");
+    pick.value = c.merge_wordlists ? "__ALL__" : (c.wordlist || "__ALL__");
+  }
 }
 
 // ---- actions ----
@@ -144,6 +152,11 @@ $("#pscan").onclick = () => api("/api/scan");
 $("#export").onclick = () => exportReport();
 $("#export2").onclick = () => exportReport();
 $("#dry").onchange = (e) => api("/api/config", "POST", { dry_run: e.target.checked });
+$("#wlpick").onchange = (e) => {
+  const v = e.target.value;
+  if (v === "__ALL__") api("/api/config", "POST", { merge_wordlists: true, wordlist: "" });
+  else api("/api/config", "POST", { wordlist: v });
+};
 $("#savecfg").onclick = () => {
   const body = { wordlist: $("#wordlist").value };
   ["deauth_bursts", "handshake_timeout", "pmkid_timeout", "wps_timeout"].forEach(f => body[f] = +$("#" + f).value);

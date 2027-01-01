@@ -55,6 +55,20 @@ else
           config/includes.chroot/opt/seine-src/
 fi
 
+# 3b) Stage curated wordlists + generate the base-first merged default.
+echo "[*] Staging curated wordlists"
+WL_DST="config/includes.chroot/opt/seine/wordlists"
+mkdir -p "${WL_DST}"
+cp "${HERE}"/wordlists/*.txt "${WL_DST}/"
+# trawl-curated.txt = base + wild + extra, order-preserving dedupe (the
+# single-file default Seine uses when not auto-merging every list).
+LC_ALL=C cat "${HERE}/wordlists/trawl-base.txt" \
+            "${HERE}/wordlists/trawl-wild-100k.txt" \
+            "${HERE}/wordlists/trawl-extra-100k.txt" \
+  | awk '!seen[$0]++' > "${WL_DST}/trawl-curated.txt"
+echo "    baked: $(ls "${WL_DST}" | tr '\n' ' ')"
+echo "    curated default: $(wc -l < "${WL_DST}/trawl-curated.txt") lines"
+
 # 4) Build.
 echo "[*] lb build (this takes a while)..."
 lb build

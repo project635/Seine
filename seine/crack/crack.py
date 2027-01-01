@@ -16,6 +16,7 @@ from ..core.models import LootItem, LootStatus, LootType
 from ..loot.convert import to_22000
 from ..loot.store import LootStore
 from ..runner.base import Runner
+from .wordlists import resolve_wordlists
 
 # hashcat potfile / stdout line: <hash>:<plain>
 _POT_RE = re.compile(r":([^:\r\n]+)\s*$")
@@ -27,7 +28,9 @@ class Cracker:
         self.runner = runner
         self.config = config
         self.events = events
-        self.wordlist: str | None = config.wordlist
+        # Ordered set of wordlists to run (auto-merge) unless a single override
+        # is passed to crack(). hashcat reads multiple dicts in order.
+        self.wordlists: list[str] = []
 
     def crack_all(self, store: LootStore) -> None:
         for item in store.pending():
@@ -35,14 +38,19 @@ class Cracker:
 
     def crack(self, item: LootItem, store: LootStore,
               wordlist: str | None = None) -> str | None:
-        # Explicit wordlist (Pro mode) wins; else config; else a sim placeholder.
-        wordlist = (wordlist or self.config.wordlist
-                    or ("sim-wordlist" if self.config.simulate else None))
-        if not wordlist:
+        # Explicit single wordlist (Pro per-crack override) wins; otherwise the
+        # resolved set (auto-merge of discovered lists, or the configured
+        # single); else a sim placeholder so demo runs still "crack".
+        if wordlist:
+            self.wordlists = [wordlist]
+        else:
+            self.wordlists = resolve_wordlists(self.config)
+            if not self.wordlists and self.config.simulate:
+                self.wordlists = ["sim-wordlist"]
+        if not self.wordlists:
             self.events.emit(Event(EventKind.LOG,
                                    "no wordlist configured - skipping crack"))
             return None
-        self.wordlist = wordlist
 
         hash_path = item.hash_path
         if not hash_path and item.loot_type == LootType.HANDSHAKE:
@@ -67,13 +75,14 @@ class Cracker:
         return password
 
     def _hashcat(self, hash_path: str) -> str | None:
+        # hashcat -a 0 accepts multiple dictionaries, read in the given order.
         res = self.runner.run(
-            ["hashcat", "-m", "22000", "-a", "0", hash_path, self.wordlist],
+            ["hashcat", "-m", "22000", "-a", "0", hash_path, *self.wordlists],
             timeout=None,
         )
         if not res.stdout.strip():
             res = self.runner.run(
-                ["hashcat", "-m", "22000", "-a", "0", hash_path, self.wordlist,
+                ["hashcat", "-m", "22000", "-a", "0", hash_path, *self.wordlists,
                  "--show"],
                 timeout=None,
             )
@@ -84,8 +93,9 @@ class Cracker:
         return None
 
     def _aircrack(self, cap_path: str) -> str | None:
+        # aircrack-ng takes a comma-separated list of dictionaries to -w.
         res = self.runner.run(
-            ["aircrack-ng", "-w", self.wordlist, "-b", "", cap_path],
+            ["aircrack-ng", "-w", ",".join(self.wordlists), "-b", "", cap_path],
             timeout=None,
         )
         m = _AIRCRACK_RE.search(res.stdout)

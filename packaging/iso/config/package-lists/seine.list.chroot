@@ -26,6 +26,10 @@ firmware-iwlwifi
 cryptsetup
 cryptsetup-bin
 
+# Plain USB wordlists partition (SEINEWL) - exFAT read support
+exfatprogs
+dosfstools
+
 # Seine runtime
 python3
 python3-pip

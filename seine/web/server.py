@@ -63,6 +63,8 @@ def state_dict(session: Session) -> dict:
             "wps_timeout": session.config.wps_timeout,
             "dry_run": session.config.dry_run,
             "wordlist": session.config.wordlist,
+            "merge_wordlists": session.config.merge_wordlists,
+            "wordlists_available": session.available_wordlists(),
             "simulate": session.config.simulate,
         },
     }
@@ -224,8 +226,13 @@ def create_app(session: Session) -> FastAPI:
                     pass
         if "dry_run" in body:
             c.dry_run = bool(body["dry_run"])
+        if "merge_wordlists" in body:
+            c.merge_wordlists = bool(body["merge_wordlists"])
         if "wordlist" in body:
+            # Selecting a specific list implies single mode; empty clears it.
             c.wordlist = body["wordlist"] or None
+            if c.wordlist:
+                c.merge_wordlists = False
         return state_dict(session)
 
     @app.post("/api/report")

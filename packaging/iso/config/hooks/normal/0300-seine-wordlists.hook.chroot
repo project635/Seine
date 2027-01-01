@@ -1,0 +1,37 @@
+#!/bin/sh
+# Wordlist plumbing for the live system:
+#   * /var/lib/seine/wordlists  - user lists on encrypted persistence (writable)
+#   * /mnt/seine-wordlists      - a plain data partition labelled SEINEWL on the
+#                                 USB, auto-mounted read-only at boot so lists
+#                                 dropped on from any OS are picked up by Seine.
+# Seine's config.wordlist_dirs already points at both, plus the baked
+# /opt/seine/wordlists.
+set -e
+
+mkdir -p /var/lib/seine/wordlists /mnt/seine-wordlists
+
+# Mount helper: mount SEINEWL read-only if present and not already mounted.
+cat > /usr/local/sbin/seine-mount-wordlists <<'EOF'
+#!/bin/sh
+mkdir -p /mnt/seine-wordlists /var/lib/seine/wordlists
+if [ -e /dev/disk/by-label/SEINEWL ] && ! mountpoint -q /mnt/seine-wordlists; then
+    mount -o ro /dev/disk/by-label/SEINEWL /mnt/seine-wordlists || true
+fi
+exit 0
+EOF
+chmod +x /usr/local/sbin/seine-mount-wordlists
+
+# Run it once at boot (nofail semantics: never blocks the boot).
+cat > /etc/systemd/system/seine-wordlists.service <<'EOF'
+[Unit]
+Description=Mount Seine USB wordlists partition (SEINEWL)
+After=local-fs.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/seine-mount-wordlists
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl enable seine-wordlists.service || true

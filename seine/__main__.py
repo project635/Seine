@@ -34,7 +34,9 @@ def _build(args) -> Session:
         dry_run=args.dry_run,
     )
     if args.wordlist:
+        # An explicit single list turns off auto-merge.
         config.wordlist = args.wordlist
+        config.merge_wordlists = False
 
     if args.sim:
         runner = SimRunner()
@@ -77,6 +79,16 @@ def _cmd_doctor(args) -> int:
     for name, ok in report.modules.items():
         gap = "" if ok else f" (missing: {', '.join(report.missing.get(name, []))})"
         print(f"  [{'x' if ok else ' '}] {name}{gap}")
+
+    print("\nWordlists:")
+    lists = session.available_wordlists()
+    if lists:
+        mode = "auto-merge (all)" if session.config.merge_wordlists else f"single: {session.config.wordlist}"
+        print(f"  mode: {mode}")
+        for w in lists:
+            print(f"  - {w}")
+    else:
+        print(f"  (none discovered; default: {session.config.wordlist or 'none'})")
     return 0
 
 

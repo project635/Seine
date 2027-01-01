@@ -81,7 +81,8 @@
             <label>Handshake t/o (s) <input type="number" id="handshake_timeout" min="10" max="600"></label>
             <label>PMKID t/o (s) <input type="number" id="pmkid_timeout" min="10" max="600"></label>
             <label>WPS t/o (s) <input type="number" id="wps_timeout" min="30" max="1200"></label>
-            <label class="wide">Wordlist <input type="text" id="wordlist" placeholder="/path/to/wordlist.txt"></label>
+            <label class="wide">Wordlists <select id="wlpick"></select></label>
+            <label class="wide">Custom path <input type="text" id="wordlist" placeholder="/path/to/wordlist.txt (sets single)"></label>
           </div>
           <div class="btns">
             <button id="savecfg" class="btn">Apply tuning</button>
